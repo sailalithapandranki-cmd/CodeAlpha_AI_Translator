@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Smart Translator</title>
+  <style>
+  body { font-family: Arial, sans-serif; margin: 24px; background: #f5f7fb; }
+  textarea { width: 100%; min-height: 90px; padding: 10px; }
+  button { padding: 8px 14px; margin-right: 8px; cursor: pointer; }
+  #outputText { margin-top: 12px; padding: 12px; background: #fff; border: 1px solid #ddd; }
+</style>
+</head>
+<body>
+  <div class="container">
+    <h1>AI Smart Translator</h1>
+    <p>Break Language Barriers with AI</p>
+
+    <textarea id="inputText" placeholder="Enter your text here..."></textarea>
+
+    <div class="languages">
+      <select id="sourceLang">
+        <option value="en">English</option>
+        <option value="te">Telugu</option>
+      </select>
+
+      <span>→</span>
+
+      <select id="targetLang">
+        <option value="te">Telugu</option>
+        <option value="en">English</option>
+      </select>
+    </div>
+
+    <button type="button" onclick="translateText()">Translate Now</button>
+
+    <h3>Translated Text</h3>
+    <div id="outputText">Your translation will appear here...</div>
+
+    <button type="button" onclick="copyText()">Copy Translation</button>
+    <button type="button" onclick="clearText()">Clear</button>
+  </div>
+
+  <script>
+  async function translateText() {
+    const inputText = document.getElementById("inputText");
+    const sourceLang = document.getElementById("sourceLang");
+    const targetLang = document.getElementById("targetLang");
+    const outputText = document.getElementById("outputText");
+
+    const text = inputText.value.trim();
+    if (!text) {
+      outputText.textContent = "Please enter some text first.";
+      return;
+    }
+
+    outputText.textContent = "Translating...";
+    try {
+      const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=${sourceLang.value}|${targetLang.value}`;
+      const res = await fetch(url);
+      const data = await res.json();
+      outputText.textContent = data?.responseData?.translatedText || "No translation returned.";
+    } catch (err) {
+      outputText.textContent = "Error: " + err.message;
+    }
+  }
+
+  function copyText() {
+    const outputText = document.getElementById("outputText");
+    const text = outputText?.textContent || "";
+    if (text && navigator.clipboard) {
+      navigator.clipboard.writeText(text);
+    }
+  }
+
+  function clearText() {
+    document.getElementById("inputText").value = "";
+    document.getElementById("outputText").textContent = "Your translation will appear here...";
+  }
+</script>
+</body>
+</html>
